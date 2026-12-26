@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7-SNAPSHOT'
+}
+
+group = 'net.unstablegeneration'
+version = '0.1.0'
+base.archivesName = 'unstable-generation-forge-1.20.1'
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    copyIdeResources = true
+    runs {
+        client { workingDirectory project.file('run') }
+        server { workingDirectory project.file('run'); arg '--nogui' }
+        configureEach {
+            mods { unstablegeneration { source sourceSets.main } }
+        }
+    }
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+mixin {
+    add sourceSets.main, 'unstablegeneration.refmap.json'
+    config 'unstablegeneration.mixins.json'
+}
+
+jar {
+    manifest { attributes 'MixinConfigs': 'unstablegeneration.mixins.json' }
+    finalizedBy 'reobfJar'
+}
